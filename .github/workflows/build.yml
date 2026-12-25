@@ -1,0 +1,60 @@
+# Builds the game for Samsung TVs: dist/WhoAmI.tpk (C# app with its own game server inside: phones
+# connect to the TV itself) and dist/WhoAmI.wgt (web app). Publishing a GitHub Release (tag v*, e.g.
+# v1.0.0) attaches both files to it; only that one job touches the release (no tag-push trigger, so two
+# runs can never upload or --clobber the same assets at once).
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Web app (.wgt)
+        run: python3 kit/build.py whoami
+      - name: C# app (.tpk)
+        run: |
+          python3 tools/build_shell.py whoami --packs whoami/packs-data
+          dotnet build build/shell/whoami/TvShell.csproj -c Release
+          mkdir -p dist
+          cp "$(find build/shell/whoami/bin/Release -name '*.tpk' | head -n1)" dist/WhoAmI.tpk
+          cp whoami/dist/*.wgt dist/WhoAmI.wgt
+          ls -la dist
+      - name: Check the packages (no home-only packs, no home network address)
+        run: |
+          for f in dist/*; do
+            echo "== $f"; unzip -l "$f" | tee list.txt | grep -E 'res/packs/|shell.json' || true
+            if grep -Ei 'svoya_chgk|svoya_siq|kadr_films|kadr_config' list.txt; then echo "::error::home-only content in $f"; exit 1; fi
+            rm -rf chk && mkdir chk && unzip -q "$f" -d chk
+            if grep -rIl '192[.]168[.]' chk; then echo "::error::home network address in $f"; exit 1; fi
+            cat chk/res/shell.json 2>/dev/null || true
+          done
+          rm -rf chk list.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WhoAmI
+          path: dist/*
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber

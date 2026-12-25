@@ -80,6 +80,8 @@ GitHub Actions runs the same steps on every push and attaches both files to a re
 
 Code: MIT — see LICENSE. Content and third-party parts keep their own licences, listed above.
 
+Found a problem? [Open an issue](https://github.com/duntik/tizen_game_whoami/issues/new/choose) — please include your TV model and app version.
+
 ---
 
 ## Русский
@@ -157,3 +159,5 @@ GitHub Actions делает то же самое при каждом push и п�
 ### Лицензия
 
 Код — MIT, см. LICENSE. У содержимого и сторонних частей свои лицензии, они перечислены выше.
+
+Нашли проблему? [Откройте issue](https://github.com/duntik/tizen_game_whoami/issues/new/choose) — укажите, пожалуйста, модель телевизора и версию приложения.

@@ -1,0 +1,92 @@
+name: Bug report
+description: Something in Who Am I? doesn't work as it should.
+title: "[Bug]: Who Am I? — "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem with **Who Am I?**! A few details about your TV help a lot.
+        Russian is fine too — можно писать по-русски.
+  - type: input
+    id: tv-model
+    attributes:
+      label: TV model
+      description: "Settings → Support → About This TV"
+      placeholder: QE65S99HATXXU
+    validations:
+      required: true
+  - type: dropdown
+    id: tizen-version
+    attributes:
+      label: Tizen version
+      options:
+        - "7"
+        - "8"
+        - "9"
+        - "10"
+        - Other / don't know
+    validations:
+      required: false
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: "Optional. Settings → Support → About This TV"
+      placeholder: T-XXXXXXXX-2104.0
+    validations:
+      required: false
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: How did you install it?
+      options:
+        - Apps2Samsung
+        - TV-Store
+        - Other
+    validations:
+      required: false
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Game language
+      options:
+        - English
+        - Russian
+    validations:
+      required: false
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the game
+        2. ...
+    validations:
+      required: false
+  - type: input
+    id: phones
+    attributes:
+      label: Phones involved?
+      description: If the problem is on a phone, which phone and browser?
+      placeholder: Pixel 8, Chrome / iPhone 15, Safari
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        **Screenshot or photo** (optional): a photo of the TV screen often says more than words — drag it into the box above.

@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea to make Who Am I? better.
+title: "[Idea]: Who Am I? — "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Got an idea for **Who Am I?**? We'd love to hear it. Russian is fine too — можно писать по-русски.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
+    validations:
+      required: false

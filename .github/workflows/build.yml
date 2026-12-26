@@ -53,6 +53,24 @@ jobs:
         with:
           name: WhoAmI
           path: dist/*
+      - name: Release notes from the CHANGELOG
+        # an empty release description (or only GitHub's "Full Changelog" line) gets the version's CHANGELOG
+        # section, English then Russian (tools/release_notes.py); notes written by hand are left alone
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if ! python3 tools/release_notes.py whoami "$TAG" > notes.md; then
+            echo "::warning::whoami/CHANGELOG.md has no section for $TAG: release notes not set"; exit 0
+          fi
+          body=$(gh release view "$TAG" --json body --jq .body)
+          if [ -z "$(printf '%s' "$body" | grep -v '^\*\*Full Changelog\*\*' | tr -d '[:space:]')" ]; then
+            gh release edit "$TAG" --notes-file notes.md && echo "release notes set from the CHANGELOG"
+          else
+            echo "the release already has a description: left as it is"
+          fi
+          rm -f notes.md
       - name: Attach to the release
         if: github.event_name == 'release'
         env:
